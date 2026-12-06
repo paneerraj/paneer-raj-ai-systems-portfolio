@@ -1,7 +1,7 @@
 // ==========================================
 // 1. CONFIGURATION (Replace with your exact GitHub username)
 // ==========================================
-const GITHUB_USERNAME = "paneer-raj"; // <-- Change to your exact GitHub username
+const GITHUB_USERNAME = https://"github.com/paneerraj"; // <-- Change to your exact GitHub username
 const GITHUB_API_URL = `https://api.github.com/users/${GITHUB_USERNAME}/repos?per_page=100&sort=updated`;
 
 // DOM Elements
