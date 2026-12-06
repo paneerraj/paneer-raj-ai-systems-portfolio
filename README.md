@@ -1,19 +1,19 @@
 <div align="center">
 
 # ⬡ M. PANEER RAJ
-### Interactive 3D Developer Portfolio: Week 2
+### Live GitHub Portfolio & Theme Switcher: Week 3
 
 **AI Engineer · Climate & Disaster Tech · Rural FinTech**
 
-*Same spatial design. Now it thinks, filters, and reacts to you.*
+*A portfolio that updates itself every time you push code.*
 
 ![HTML5](https://img.shields.io/badge/HTML5-Semantic-E34F26?style=for-the-badge&logo=html5&logoColor=white)
-![CSS3](https://img.shields.io/badge/CSS3-3D%20Transforms-1572B6?style=for-the-badge&logo=css3&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-![Responsive](https://img.shields.io/badge/Mobile--First-768px%20%7C%201024px-6D28D9?style=for-the-badge)
-![SkillMe](https://img.shields.io/badge/SkillMe-Week%202%20Milestone-0EA5E9?style=for-the-badge)
+![CSS3](https://img.shields.io/badge/CSS3-Themes%20%26%203D-1572B6?style=for-the-badge&logo=css3&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-Async%2FAwait-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![GitHub API](https://img.shields.io/badge/GitHub-REST%20API-181717?style=for-the-badge&logo=github&logoColor=white)
+![SkillMe](https://img.shields.io/badge/SkillMe-Week%203%20Milestone-0EA5E9?style=for-the-badge)
 
-[**Live Demo**](#) · [**Week 1 Project**](#) · [**Contact**](mailto:paneerraj.m@gmail.com)
+[**Live Demo**](#) · [**Week 1**](#) · [**Week 2**](#) · [**Contact**](mailto:paneerraj.m@gmail.com)
 
 </div>
 
@@ -21,11 +21,11 @@
 
 ## ✦ The Idea
 
-Week 1 proved a portfolio could be built with **zero JavaScript**. Week 2 asks the next question: *what changes when logic joins the design?*
+Weeks 1 and 2 showed my projects. Week 3 **pulls them straight from GitHub**.
 
-The answer is a **mobile-first, data-driven portfolio**: projects render themselves from a JavaScript array, filters respond instantly, and every card tilts in 3D toward your cursor with a moving light glare.
+Every repository card is fetched live from the **GitHub REST API**, sorted by stars and recent activity, and wrapped in a 3D spatial interface with a theme that remembers you. Push a new repo, refresh the page, and it appears. No manual edits.
 
-> **Design thesis:** a portfolio should be easy to update, fast to scan, and fun to touch.
+> **Design thesis:** a portfolio should be a living window into real work, not a static copy of it.
 
 ---
 
@@ -33,34 +33,40 @@ The answer is a **mobile-first, data-driven portfolio**: projects render themsel
 
 | | Feature | What makes it different |
 |---|---|---|
-| 📱 | **Mobile-First Responsive** | Progressive `min-width` breakpoints at `768px` and `1024px`, built for phones first |
-| 🍔 | **Animated Hamburger Menu** | Smooth open/close animation that auto-closes when you navigate |
-| ⚡ | **Dynamic Project Rendering** | Cards generated from a structured array using `.filter()` and `.map()` |
-| 🎯 | **Instant Category Filtering** | `All`, `Full Stack`, `AI / ML`, `Cloud & Java` with active-state highlighting |
-| 🧊 | **3D Tilt & Depth Physics** | `perspective` + `preserve-3d` tilt with cursor-tracking light glare |
+| 🌐 | **Live GitHub Integration** | Public repos fetched with `fetch()` and `async/await`, sorted by stars and latest activity |
+| ⏳ | **Skeleton Loading States** | Animated placeholders while data loads, so the layout never jumps |
+| 🛟 | **Graceful Error Handling** | Friendly error message with a **Retry** button if the request fails |
+| 🌗 | **Persistent Dark / Light Mode** | CSS custom properties toggled by a `<body>` class, saved in `localStorage` |
+| 🧬 | **Dynamic Language Filter** | Languages extracted from fetched repos to build a live dropdown *(stretch goal)* |
+| 🧊 | **3D Tilt Depth Physics** | CSS `perspective` plus JavaScript cursor-tracking tilt |
 
 ---
 
 ## ✨ How It Works
 
-### 1. Data-Driven Cards
-Every project lives in one JavaScript array. Add an object, and a new card appears with no HTML edits.
-
+### 1. Fetch, Sort, Render
 ```js
-const projects = [
-  { title: "HillGuard AI", category: "AI / ML", stack: ["Python", "GeoData"] },
-  // add a project here → it renders automatically
-];
+async function loadRepos() {
+  try {
+    showSkeletons();
+    const res = await fetch("https://api.github.com/users/<username>/repos");
+    if (!res.ok) throw new Error(`GitHub API: ${res.status}`);
+    const repos = await res.json();
+    renderRepos(sortByStarsThenActivity(repos));
+  } catch (err) {
+    showError(err, loadRepos); // retry-ready
+  }
+}
 ```
 
-### 2. Filter Engine
-Clicking a category runs `.filter()` on the array, re-renders with `.map()`, and highlights the active button. No page reloads.
+### 2. Three UI States, Always Handled
+**Loading** → skeleton cards · **Success** → repo grid · **Error** → message with retry. The visitor is never left staring at a blank screen.
 
-### 3. 3D Tilt Engine
-A `mousemove` listener converts cursor position into `rotateX` / `rotateY` values and moves a radial-gradient glare across the card surface. On leave, the card eases back to rest.
+### 3. Theme That Remembers You
+A single class on `<body>` swaps the design tokens. The choice is written to `localStorage` and restored on the next visit before the page paints, so there is no flash of the wrong theme.
 
-### 4. Smart Navigation
-The hamburger menu animates into a close icon, and tapping any link closes the menu automatically.
+### 4. Languages Discovered, Not Hard-Coded
+The filter dropdown is built by collecting the unique `language` values from the fetched repositories. Start coding in a new language, and it shows up on its own.
 
 ---
 
@@ -70,9 +76,11 @@ The hamburger menu animates into a close icon, and tapping any link closes the m
 ┌──────────────────────────────────────────────┐
 │                  index.html                  │   Semantic landmarks
 ├──────────────────────────────────────────────┤
-│  style.css   →  tokens, grid, 3D transforms  │   Mobile-first breakpoints
-│  script.js   →  data, filter, tilt, menu     │   Vanilla ES6+
+│  style.css   →  tokens, themes, 3D, skeleton │   Dark / Light variables
+│  script.js   →  API, states, filter, theme   │   async/await + localStorage
 └──────────────────────────────────────────────┘
+                      ↕
+            GitHub REST API (public)
 ```
 
 <details>
@@ -81,23 +89,10 @@ The hamburger menu animates into a close icon, and tapping any link closes the m
 ```text
 .
 ├── index.html     # Semantic HTML5 structure
-├── style.css      # Custom properties, Flexbox/Grid, 3D transforms
-└── script.js      # Project data, filtering, tilt physics, menu logic
+├── style.css      # Theme tokens, skeleton loaders, 3D transforms
+└── script.js      # API calls, UI states, language filter, theme logic
 ```
 </details>
-
----
-
-## 🎨 Design System
-
-| Token | Purpose | Value |
-|---|---|---|
-| `--accent-blue` | Primary glow | `#3B82F6` |
-| `--accent-violet` | Secondary glow | `#8B5CF6` |
-| `--accent-cyan` | Data highlights | `#22D3EE` |
-| `--surface-glass` | Card fill | `rgba(255,255,255,0.06)` |
-
-**Principles:** mobile first · depth over decoration · motion with purpose · content never hidden behind effects.
 
 ---
 
@@ -108,47 +103,48 @@ The hamburger menu animates into a close icon, and tapping any link closes the m
 git clone https://github.com/<your-username>/<repo-name>.git
 cd <repo-name>
 
-# 2. Open directly, no build step
-open index.html
+# 2. Set your GitHub username in script.js
+const USERNAME = "<your-username>";
 
-# or serve locally
-npx serve .
+# 3. Open directly, no build step
+open index.html
 ```
 
-No bundler. No framework. No `node_modules`.
+> ℹ️ Unauthenticated GitHub API requests are rate-limited (60 per hour per IP). If you hit the limit, the error state with retry kicks in.
 
 ---
 
-## 🔄 Week 1 → Week 2
+## 🔄 Weekly Evolution
 
-| | Week 1 | Week 2 |
-|---|---|---|
-| **JavaScript** | 0 bytes | Vanilla ES6+ |
-| **Filtering** | CSS `:checked` tabs | `.filter()` + `.map()` |
-| **Content** | Hard-coded HTML | Rendered from data |
-| **3D Effects** | Rotating cube | Cursor-tracking tilt + glare |
-| **Navigation** | Sticky nav | Animated hamburger menu |
+| | Week 1 | Week 2 | Week 3 |
+|---|---|---|---|
+| **JavaScript** | 0 bytes | Local data array | Live GitHub API |
+| **Content** | Hard-coded HTML | Rendered from array | Fetched on demand |
+| **Filtering** | CSS `:checked` | Category buttons | Auto-built language dropdown |
+| **Theming** | Single theme | Single theme | Persistent Dark / Light |
+| **Resilience** | Static | Static | Loading + error + retry |
 
 ---
 
 ## 🎯 Quality Targets
 
-- 📱 Fully usable from 320px phones to wide desktops
-- ⌨️ Keyboard-friendly navigation with visible focus states
 - ⚡ No frameworks, no external runtime dependencies
-- 🎨 Readable contrast across all card states
+- 🛟 Every async state (loading, success, error) handled
+- 📱 Mobile-first layout, usable from 320px up
+- 🎨 Readable contrast in both themes
 
 ---
 
 ## 🗺️ Roadmap
 
-- [x] Mobile-first responsive layout
-- [x] Dynamic project rendering
-- [x] Category filtering
-- [x] 3D tilt with light glare
-- [ ] Search bar for projects
-- [ ] `prefers-reduced-motion` support for tilt
-- [ ] Connect to a backend API for live project data
+- [x] GitHub REST API integration
+- [x] Skeleton loading and error retry
+- [x] Persistent dark / light mode
+- [x] Dynamic language filter
+- [x] 3D tilt cards
+- [ ] Search bar for repositories
+- [ ] Cache API responses to avoid rate limits
+- [ ] `prefers-color-scheme` as the default theme
 
 ---
 
@@ -162,7 +158,7 @@ Dhanalakshmi Srinivasan College of Engineering and Technology, Mahabalipuram
 
 <div align="center">
 
-*Built for the **SkillMe Full Stack Engineer Virtual Internship**, Week 2 Milestone.*
+*Built for the **SkillMe Full Stack Engineer Virtual Internship**, Week 3 Milestone.*
 
 ⬡ **Engineering AI for climate resilience and rural prosperity.** ⬡
 
