@@ -1,115 +1,240 @@
-// 1. Project Data Array (Add new projects here without touching HTML)
-const projects = [
-  {
-    id: 1,
-    title: "Flash Flood Prediction System",
-    category: "ai-ml",
-    categoryLabel: "AI / ML",
-    year: "2026",
-    description:
-      "Real-time hydrological risk forecasting model analyzing rainfall telemetry and terrain runoff for early disaster alerts.",
-    tech: ["Python", "Scikit-Learn", "Exploratory Data Analysis", "REST API"],
-    github: "https://github.com",
-    demo: "https://netlify.app"
-  },
-  {
-    id: 2,
-    title: "Interactive 3D Developer Portfolio",
-    category: "fullstack",
-    categoryLabel: "Full Stack",
-    year: "2026",
-    description:
-      "Mobile-first responsive portfolio engineered with dynamic JavaScript DOM rendering, category filtering, and 3D tilt physics.",
-    tech: ["HTML5", "CSS3 Grid", "Vanilla JS", "3D Perspective"],
-    github: "https://github.com",
-    demo: "https://netlify.app"
-  },
-  {
-    id: 3,
-    title: "Cloud Task & Resource Scheduler",
-    category: "cloud",
-    categoryLabel: "Cloud & Java",
-    year: "2026",
-    description:
-      "Distributed job queue simulator built in Java demonstrating load balancing and virtualized resource allocation.",
-    tech: ["Java", "Cloud Architecture", "Multithreading", "Git"],
-    github: "https://github.com",
-    demo: "https://netlify.app"
-  },
-  {
-    id: 4,
-    title: "Smart Campus Event Portal",
-    category: "fullstack",
-    categoryLabel: "Full Stack",
-    year: "2026",
-    description:
-      "Hackathon and symposium registration hub with instant search filtering, live schedule tracking, and responsive cards.",
-    tech: ["JavaScript ES6+", "CSS3", "LocalStorage", "Netlify"],
-    github: "https://github.com",
-    demo: "https://netlify.app"
-  }
-];
+// ==========================================
+// 1. CONFIGURATION (Replace with your exact GitHub username)
+// ==========================================
+const GITHUB_USERNAME = "paneer-raj"; // <-- Change to your exact GitHub username
+const GITHUB_API_URL = `https://api.github.com/users/${GITHUB_USERNAME}/repos?per_page=100&sort=updated`;
 
 // DOM Elements
 const projectsGrid = document.getElementById("projects-grid");
-const filterButtons = document.querySelectorAll(".filter-btn");
+const statusContainer = document.getElementById("status-container");
+const languageFilter = document.getElementById("language-filter");
+const themeToggle = document.getElementById("theme-toggle");
+const themeIcon = document.getElementById("theme-icon");
+const themeLabel = document.getElementById("theme-label");
 const menuToggle = document.getElementById("menu-toggle");
 const navMenu = document.getElementById("nav-menu");
 const navLinks = document.querySelectorAll(".nav-link");
+const githubProfileLink = document.getElementById("github-profile-link");
 
-// 2. Render Project Cards using .map()
-function renderProjects(projectList) {
-  projectsGrid.innerHTML = projectList
+let allRepos = [];
+
+// Update Footer GitHub Profile Link
+if (githubProfileLink) {
+  githubProfileLink.href = `https://github.com/${GITHUB_USERNAME}`;
+}
+
+// ==========================================
+// 2. DARK / LIGHT MODE TOGGLE + localStorage
+// ==========================================
+function initTheme() {
+  const savedTheme = localStorage.getItem("portfolio-theme");
+  if (savedTheme === "light") {
+    document.body.classList.add("light-mode");
+    themeIcon.textContent = "🌙";
+    themeLabel.textContent = "Dark";
+  } else {
+    document.body.classList.remove("light-mode");
+    themeIcon.textContent = "☀️";
+    themeLabel.textContent = "Light";
+  }
+}
+
+themeToggle.addEventListener("click", () => {
+  const isLight = document.body.classList.toggle("light-mode");
+  if (isLight) {
+    localStorage.setItem("portfolio-theme", "light");
+    themeIcon.textContent = "🌙";
+    themeLabel.textContent = "Dark";
+  } else {
+    localStorage.setItem("portfolio-theme", "dark");
+    themeIcon.textContent = "☀️";
+    themeLabel.textContent = "Light";
+  }
+});
+
+// ==========================================
+// 3. LOADING SKELETON & ERROR HANDLING
+// ==========================================
+function showLoadingSkeletons(count = 6) {
+  statusContainer.innerHTML = "";
+  projectsGrid.innerHTML = Array.from({ length: count })
     .map(
-      (project) => `
-      <article class="project-card" data-tilt>
-        <div class="card-glare"></div>
-        <div>
-          <div class="card-top">
-            <span class="category-tag">${project.categoryLabel}</span>
-            <span class="project-year">${project.year}</span>
-          </div>
-          <h3 class="project-title">${project.title}</h3>
-          <p class="project-desc">${project.description}</p>
-        </div>
-
-        <div>
-          <div class="tech-stack">
-            ${project.tech.map((item) => `<span class="tech-badge">${item}</span>`).join("")}
-          </div>
-          <div class="card-links">
-            <a href="${project.github}" target="_blank" rel="noreferrer" class="card-link">Source Code ↗</a>
-            <a href="${project.demo}" target="_blank" rel="noreferrer" class="card-link">Live Demo ↗</a>
-          </div>
-        </div>
-      </article>
+      () => `
+      <div class="skeleton-card">
+        <div class="skeleton-line short"></div>
+        <div class="skeleton-line title"></div>
+        <div class="skeleton-line long"></div>
+        <div class="skeleton-line long"></div>
+      </div>
     `
     )
     .join("");
+}
 
-  // Attach 3D tilt physics to newly rendered cards
+function showErrorState(message) {
+  projectsGrid.innerHTML = "";
+  statusContainer.innerHTML = `
+    <div class="error-box">
+      <p><strong>Unable to load GitHub repositories:</strong> ${message}</p>
+      <button onclick="fetchRepositories()">Retry Connection</button>
+    </div>
+  `;
+}
+
+// ==========================================
+// 4. FETCH & SORT GITHUB REPOSITORIES (async/await)
+// ==========================================
+async function fetchRepositories() {
+  showLoadingSkeletons();
+
+  try {
+    const response = await fetch(GITHUB_API_URL);
+
+    if (!response.ok) {
+      throw new Error(
+        response.status === 404
+          ? `GitHub user "${GITHUB_USERNAME}" not found. Check username in script.js.`
+          : `GitHub API returned status ${response.status}`
+      );
+    }
+
+    const data = await response.json();
+
+    // Filter out forked repos (optional) & sort by stars first, then latest update
+    allRepos = data
+      .filter((repo) => !repo.fork)
+      .sort((a, b) => {
+        if (b.stargazers_count !== a.stargazers_count) {
+          return b.stargazers_count - a.stargazers_count;
+        }
+        return new Date(b.updated_at) - new Date(a.updated_at);
+      });
+
+    if (allRepos.length === 0) {
+      statusContainer.innerHTML = `<p class="subtitle">No public repositories found for ${GITHUB_USERNAME}.</p>`;
+      projectsGrid.innerHTML = "";
+      return;
+    }
+
+    populateLanguageDropdown(allRepos);
+    renderRepositories(allRepos);
+  } catch (error) {
+    showErrorState(error.message);
+  }
+}
+
+// ==========================================
+// 5. STRETCH GOAL: DYNAMIC LANGUAGE FILTER DROPDOWN
+// ==========================================
+function populateLanguageDropdown(repos) {
+  const uniqueLanguages = [
+    ...new Set(repos.map((repo) => repo.language).filter(Boolean))
+  ].sort();
+
+  languageFilter.innerHTML = `<option value="all">All Languages (${repos.length})</option>`;
+
+  uniqueLanguages.forEach((lang) => {
+    const count = repos.filter((r) => r.language === lang).length;
+    const option = document.createElement("option");
+    option.value = lang;
+    option.textContent = `${lang} (${count})`;
+    languageFilter.appendChild(option);
+  });
+}
+
+languageFilter.addEventListener("change", (e) => {
+  const selectedLang = e.target.value;
+  const filtered =
+    selectedLang === "all"
+      ? allRepos
+      : allRepos.filter((repo) => repo.language === selectedLang);
+
+  renderRepositories(filtered);
+});
+
+// ==========================================
+// 6. RENDER REPO CARDS + 3D TILT PHYSICS
+// ==========================================
+function renderRepositories(repos) {
+  statusContainer.innerHTML = "";
+
+  projectsGrid.innerHTML = repos
+    .map((repo) => {
+      const language = repo.language || "Markdown / Docs";
+      const description =
+        repo.description || "Open-source project repository hosted on GitHub.";
+      const updatedDate = new Date(repo.updated_at).toLocaleDateString("en-IN", {
+        month: "short",
+        year: "numeric"
+      });
+
+      const liveDemoLink =
+        repo.homepage && repo.homepage.trim() !== ""
+          ? `<a href="${repo.homepage}" target="_blank" rel="noreferrer" class="card-link">Live Site ↗</a>`
+          : "";
+
+      return `
+        <article class="project-card" data-tilt>
+          <div class="card-glare"></div>
+          <div>
+            <div class="card-top">
+              <span class="lang-tag">${language}</span>
+              <div class="repo-stats">
+                <span>★ ${repo.stargazers_count}</span>
+                <span>⑂ ${repo.forks_count}</span>
+              </div>
+            </div>
+            <h3 class="project-title">${repo.name}</h3>
+            <p class="project-desc">${description}</p>
+          </div>
+
+          <div>
+            <div class="card-meta">Updated: ${updatedDate}</div>
+            <div class="card-links">
+              <a href="${repo.html_url}" target="_blank" rel="noreferrer" class="card-link">GitHub Repo ↗</a>
+              ${liveDemoLink}
+            </div>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+
   init3DTilt();
 }
 
-// 3. Filter Logic + Active Button Highlight (Stretch Goal)
-filterButtons.forEach((btn) => {
-  btn.addEventListener("click", () => {
-    // Update active button state
-    filterButtons.forEach((b) => b.classList.remove("active"));
-    btn.classList.add("active");
+function init3DTilt() {
+  const cards = document.querySelectorAll("[data-tilt]");
 
-    const selectedCategory = btn.getAttribute("data-category");
+  cards.forEach((card) => {
+    const glare = card.querySelector(".card-glare");
 
-    const filteredProjects =
-      selectedCategory === "all"
-        ? projects
-        : projects.filter((project) => project.category === selectedCategory);
+    card.addEventListener("mousemove", (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
 
-    renderProjects(filteredProjects);
+      const rotateX = ((y - rect.height / 2) / (rect.height / 2)) * -9;
+      const rotateY = ((x - rect.width / 2) / (rect.width / 2)) * 9;
+
+      card.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.02, 1.02, 1.02)`;
+
+      if (glare) {
+        const glareX = (x / rect.width) * 100;
+        const glareY = (y / rect.height) * 100;
+        glare.style.background = `radial-gradient(circle at ${glareX}% ${glareY}%, var(--glare-color), transparent 65%)`;
+      }
+    });
+
+    card.addEventListener("mouseleave", () => {
+      card.style.transform = "rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)";
+    });
   });
-});
+}
 
-// 4. Mobile Menu Toggle & Auto-Close on Link Click (Stretch Goal)
+// ==========================================
+// 7. MOBILE MENU TOGGLE
+// ==========================================
 menuToggle.addEventListener("click", () => {
   const isOpen = navMenu.classList.toggle("active");
   menuToggle.classList.toggle("open");
@@ -124,39 +249,6 @@ navLinks.forEach((link) => {
   });
 });
 
-// 5. Interactive 3D Card Tilt & Glare Effect
-function init3DTilt() {
-  const cards = document.querySelectorAll("[data-tilt]");
-
-  cards.forEach((card) => {
-    const glare = card.querySelector(".card-glare");
-
-    card.addEventListener("mousemove", (e) => {
-      const rect = card.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-
-      const centerX = rect.width / 2;
-      const centerY = rect.height / 2;
-
-      // Calculate rotation angles (max 10 deg)
-      const rotateX = ((y - centerY) / centerY) * -10;
-      const rotateY = ((x - centerX) / centerX) * 10;
-
-      card.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.02, 1.02, 1.02)`;
-
-      if (glare) {
-        const glareX = (x / rect.width) * 100;
-        const glareY = (y / rect.height) * 100;
-        glare.style.background = `radial-gradient(circle at ${glareX}% ${glareY}%, rgba(255, 255, 255, 0.18), transparent 65%)`;
-      }
-    });
-
-    card.addEventListener("mouseleave", () => {
-      card.style.transform = "rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)";
-    });
-  });
-}
-
-// Initial Render
-renderProjects(projects);
+// Initialize App
+initTheme();
+fetchRepositories();
