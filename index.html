@@ -3,16 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Paneer Raj M | Full Stack & AI Developer Portfolio</title>
+  <meta name="description" content="Portfolio of Paneer Raj M - Full Stack & Applied AI Developer showcasing live GitHub repositories and interactive web engineering." />
+  <title>Paneer Raj M | Full Stack &amp; AI Developer Portfolio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <!-- Keyboard Accessibility: Skip Link -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
   <!-- Ambient Background Glow -->
-  <div class="bg-orb orb-1"></div>
-  <div class="bg-orb orb-2"></div>
+  <div class="bg-orb orb-1" aria-hidden="true"></div>
+  <div class="bg-orb orb-2" aria-hidden="true"></div>
 
   <!-- Header & Mobile-First Navbar -->
   <header class="navbar">
@@ -20,20 +24,19 @@
       <a href="#home" class="logo">PR<span>.dev</span></a>
 
       <div class="nav-right">
-        <!-- Dark / Light Mode Toggle (Saved in localStorage) -->
-        <button class="theme-toggle" id="theme-toggle" aria-label="Toggle color theme" title="Switch Theme">
-          <span class="theme-icon" id="theme-icon">☀️</span>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch color theme">
+          <span class="theme-icon" id="theme-icon" aria-hidden="true">☀️</span>
           <span class="theme-label" id="theme-label">Light</span>
         </button>
 
-        <button class="menu-toggle" id="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-menu">
           <span class="bar"></span>
           <span class="bar"></span>
           <span class="bar"></span>
         </button>
       </div>
 
-      <nav class="nav-menu" id="nav-menu">
+      <nav class="nav-menu" id="nav-menu" aria-label="Primary Navigation">
         <a href="#home" class="nav-link">Home</a>
         <a href="#projects" class="nav-link">Live Repos</a>
         <a href="#skills" class="nav-link">Skills</a>
@@ -42,17 +45,17 @@
     </div>
   </header>
 
-  <main>
+  <main id="main-content">
     <!-- Hero Section -->
     <section id="home" class="hero container">
-      <span class="badge">Live GitHub API Connected</span>
-      <h1>Building Applied AI &amp; Full Stack Systems.</h1>
+      <span class="badge">Full Stack &amp; Applied AI Portfolio</span>
+      <h1>Building Scalable Web &amp; Intelligent Systems.</h1>
       <p>
-        Computer Science undergraduate crafting scalable web applications, predictive ML systems, and open-source repositories.
+        Computer Science undergraduate crafting accessible web interfaces, predictive ML models, and live API-driven applications.
       </p>
       <div class="hero-actions">
         <a href="#projects" class="btn btn-primary">Explore Repositories</a>
-        <a href="#contact" class="btn btn-outline">Get in Touch</a>
+        <a href="#contact" class="btn btn-outline">Send a Message</a>
       </div>
     </section>
 
@@ -61,20 +64,19 @@
       <div class="section-header">
         <div>
           <h2>GitHub Repositories</h2>
-          <p class="subtitle">Fetched dynamically via GitHub REST API with 3D spatial cards</p>
+          <p class="subtitle">Fetched dynamically via GitHub REST API with 3D spatial depth cards</p>
         </div>
 
-        <!-- Stretch Goal: Dynamic Language Filter Dropdown -->
         <div class="controls-bar">
-          <label for="language-filter" class="sr-only">Filter by Language</label>
-          <select id="language-filter" class="language-select" aria-label="Filter repositories by programming language">
+          <label for="language-filter" class="sr-only">Filter repositories by programming language</label>
+          <select id="language-filter" class="language-select">
             <option value="all">All Languages</option>
           </select>
         </div>
       </div>
 
-      <!-- Status / Loading / Error Banner -->
-      <div id="status-container" class="status-container" aria-live="polite"></div>
+      <!-- Accessible Live Region for Loading / Errors -->
+      <div id="status-container" class="status-container" role="status" aria-live="polite"></div>
 
       <!-- Dynamic 3D Repo Cards Grid -->
       <div class="projects-grid" id="projects-grid"></div>
@@ -82,22 +84,100 @@
 
     <!-- Skills Section -->
     <section id="skills" class="skills-section container">
-      <h2>Core Stack</h2>
+      <h2>Core Capabilities</h2>
       <div class="skills-grid">
-        <div class="skill-pill">HTML5 &amp; CSS3</div>
+        <div class="skill-pill">HTML5 &amp; Semantic Accessibility</div>
+        <div class="skill-pill">CSS3 Grid &amp; Responsive Design</div>
         <div class="skill-pill">JavaScript (ES6+ / Fetch API)</div>
         <div class="skill-pill">Python &amp; AI/ML</div>
         <div class="skill-pill">Java</div>
-        <div class="skill-pill">Cloud Computing</div>
-        <div class="skill-pill">Git &amp; GitHub</div>
+        <div class="skill-pill">Git, GitHub &amp; CI Deployment</div>
+      </div>
+    </section>
+
+    <!-- Validated Contact Form Section (Week 4 Core + Stretch Goal) -->
+    <section id="contact" class="contact-section container">
+      <div class="contact-wrapper">
+        <div class="contact-info">
+          <span class="badge">Open for Opportunities</span>
+          <h2>Let's Connect</h2>
+          <p>
+            Looking for software engineering internships, full-stack web projects, or AI/ML hackathon collaborations? Drop a message below.
+          </p>
+          <ul class="contact-details">
+            <li><strong>Location:</strong> Chennai, Tamil Nadu, India</li>
+            <li><strong>Focus:</strong> Full Stack Development &amp; Applied AI</li>
+          </ul>
+        </div>
+
+        <form id="contact-form" class="contact-form" novalidate>
+          <div class="form-group">
+            <label for="name">Full Name <span class="required" aria-hidden="true">*</span></label>
+            <input
+              type="text"
+              id="name"
+              name="name"
+              placeholder="e.g., Paneer Raj"
+              autocomplete="name"
+              required
+              aria-describedby="name-error"
+            />
+            <span class="field-error" id="name-error" role="alert"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email Address <span class="required" aria-hidden="true">*</span></label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              placeholder="you@example.com"
+              autocomplete="email"
+              required
+              aria-describedby="email-error"
+            />
+            <span class="field-error" id="email-error" role="alert"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="subject">Topic <span class="required" aria-hidden="true">*</span></label>
+            <select id="subject" name="subject" required aria-describedby="subject-error">
+              <option value="">Select a topic...</option>
+              <option value="Internship Opportunity">Internship Opportunity</option>
+              <option value="Project Collaboration">Project Collaboration</option>
+              <option value="General Inquiry">General Inquiry</option>
+            </select>
+            <span class="field-error" id="subject-error" role="alert"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="message">Message <span class="required" aria-hidden="true">*</span></label>
+            <textarea
+              id="message"
+              name="message"
+              rows="4"
+              placeholder="Write your message here (minimum 15 characters)..."
+              required
+              aria-describedby="message-error"
+            ></textarea>
+            <span class="field-error" id="message-error" role="alert"></span>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full" id="submit-btn">
+            Send Message ↗
+          </button>
+
+          <!-- Accessible Form Status Banner (aria-live="polite" as required) -->
+          <div id="form-status" class="form-status" role="status" aria-live="polite"></div>
+        </form>
       </div>
     </section>
   </main>
 
   <!-- Footer -->
-  <footer id="contact" class="footer">
+  <footer class="footer">
     <div class="container footer-content">
-      <p>&copy; 2026 Paneer Raj M. Powered by GitHub REST API &amp; Vanilla JS.</p>
+      <p>&copy; 2026 Paneer Raj M. Built with Accessible HTML5, CSS3 &amp; Vanilla JS.</p>
       <div class="social-links">
         <a id="github-profile-link" href="https://github.com" target="_blank" rel="noreferrer">GitHub ↗</a>
         <a href="https://linkedin.com" target="_blank" rel="noreferrer">LinkedIn ↗</a>
