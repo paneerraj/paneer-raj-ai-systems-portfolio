@@ -1,7 +1,7 @@
 // ==========================================
 // 1. CONFIGURATION
 // ==========================================
-const GITHUB_USERNAME = "your-github-username"; // <-- Replace with your exact GitHub username
+const GITHUB_USERNAME = https://"github.com/paneerraj"; // <-- Replace with your exact GitHub username
 const GITHUB_API_URL = `https://api.github.com/users/${GITHUB_USERNAME}/repos?per_page=100&sort=updated`;
 
 // Optional Stretch Goal: Paste your Formspree URL (e.g., "https://formspree.io/f/xxxxxxx") or leave empty ""
