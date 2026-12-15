@@ -1,19 +1,21 @@
 <div align="center">
 
 # ⬡ M. PANEER RAJ
-### Live GitHub Portfolio & Theme Switcher: Week 3
+### Full Stack Interactive Developer Portfolio: Final Milestone
 
 **AI Engineer · Climate & Disaster Tech · Rural FinTech**
 
-*A portfolio that updates itself every time you push code.*
+*Live, accessible, API-connected. Everything from Weeks 1 to 3, shipped.*
 
-![HTML5](https://img.shields.io/badge/HTML5-Semantic-E34F26?style=for-the-badge&logo=html5&logoColor=white)
+![HTML5](https://img.shields.io/badge/HTML5-Semantic%20%2B%20ARIA-E34F26?style=for-the-badge&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-Themes%20%26%203D-1572B6?style=for-the-badge&logo=css3&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-Async%2FAwait-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
 ![GitHub API](https://img.shields.io/badge/GitHub-REST%20API-181717?style=for-the-badge&logo=github&logoColor=white)
-![SkillMe](https://img.shields.io/badge/SkillMe-Week%203%20Milestone-0EA5E9?style=for-the-badge)
+![Accessibility](https://img.shields.io/badge/A11y-WCAG%20AA-6D28D9?style=for-the-badge)
+![Deployed](https://img.shields.io/badge/Deployed-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
+![SkillMe](https://img.shields.io/badge/SkillMe-Final%20Milestone-0EA5E9?style=for-the-badge)
 
-[**Live Demo**](#) · [**Week 1**](#) · [**Week 2**](#) · [**Contact**](mailto:paneerraj.m@gmail.com)
+[**🚀 Live Portfolio**](https://your-live-link.vercel.app) · [**Contact**](mailto:paneerraj.m@gmail.com)
 
 </div>
 
@@ -21,11 +23,17 @@
 
 ## ✦ The Idea
 
-Weeks 1 and 2 showed my projects. Week 3 **pulls them straight from GitHub**.
+Over four weeks this portfolio grew from a pure-CSS experiment into a **production-ready, deployed web application**.
 
-Every repository card is fetched live from the **GitHub REST API**, sorted by stars and recent activity, and wrapped in a 3D spatial interface with a theme that remembers you. Push a new repo, refresh the page, and it appears. No manual edits.
+It pulls my real work from the **GitHub REST API**, remembers your preferred theme, validates your messages in real time, and welcomes every visitor, including those who navigate by keyboard or screen reader, all wrapped in a 3D spatial interface.
 
-> **Design thesis:** a portfolio should be a living window into real work, not a static copy of it.
+> **Design thesis:** great engineering is fast, honest, and usable by everyone.
+
+---
+
+## 🌐 Live Demo
+
+**👉 [your-live-link.vercel.app](https://your-live-link.vercel.app)**
 
 ---
 
@@ -33,40 +41,36 @@ Every repository card is fetched live from the **GitHub REST API**, sorted by st
 
 | | Feature | What makes it different |
 |---|---|---|
-| 🌐 | **Live GitHub Integration** | Public repos fetched with `fetch()` and `async/await`, sorted by stars and latest activity |
-| ⏳ | **Skeleton Loading States** | Animated placeholders while data loads, so the layout never jumps |
-| 🛟 | **Graceful Error Handling** | Friendly error message with a **Retry** button if the request fails |
-| 🌗 | **Persistent Dark / Light Mode** | CSS custom properties toggled by a `<body>` class, saved in `localStorage` |
-| 🧬 | **Dynamic Language Filter** | Languages extracted from fetched repos to build a live dropdown *(stretch goal)* |
-| 🧊 | **3D Tilt Depth Physics** | CSS `perspective` plus JavaScript cursor-tracking tilt |
+| 🌐 | **Live GitHub Integration** | Public repos fetched and sorted dynamically, with skeleton loaders and error recovery |
+| 🌗 | **Persistent Theme Switcher** | Dark / Light mode via CSS custom properties, remembered with `localStorage` |
+| 📝 | **Accessible Form Validation** | Real-time and on-submit checks with clear, screen-reader-friendly errors |
+| ♿ | **WCAG AA Accessibility** | Skip-to-content link, visible focus rings, AA contrast, live status announcements |
+| 🧊 | **3D Spatial Project Cards** | Cursor-tracking tilt depth with a moving light glare |
 
 ---
 
 ## ✨ How It Works
 
-### 1. Fetch, Sort, Render
-```js
-async function loadRepos() {
-  try {
-    showSkeletons();
-    const res = await fetch("https://api.github.com/users/<username>/repos");
-    if (!res.ok) throw new Error(`GitHub API: ${res.status}`);
-    const repos = await res.json();
-    renderRepos(sortByStarsThenActivity(repos));
-  } catch (err) {
-    showError(err, loadRepos); // retry-ready
-  }
-}
-```
+### 1. Live Repositories with Resilient States
+Repos load through `fetch()` and `async/await`, sorted by stars and recent activity. While waiting, **skeleton cards** hold the layout. If the request fails, a friendly error offers a one-click retry.
 
-### 2. Three UI States, Always Handled
-**Loading** → skeleton cards · **Success** → repo grid · **Error** → message with retry. The visitor is never left staring at a blank screen.
+### 2. Theme That Remembers You
+A class on `<body>` swaps the design tokens, and the choice is saved in `localStorage` so the site greets you the way you left it.
 
-### 3. Theme That Remembers You
-A single class on `<body>` swaps the design tokens. The choice is written to `localStorage` and restored on the next visit before the page paints, so there is no flash of the wrong theme.
+### 3. Forms That Help, Not Hinder
+Built on the browser's **Constraint Validation API**:
+- ✅ Real-time feedback as you type, plus full validation on submit
+- ✅ Invalid fields marked with `aria-invalid="true"` and linked error text
+- ✅ Success and failure messages announced through `aria-live="polite"`
 
-### 4. Languages Discovered, Not Hard-Coded
-The filter dropdown is built by collecting the unique `language` values from the fetched repositories. Start coding in a new language, and it shows up on its own.
+### 4. Accessible by Design
+- ⌨️ **Skip-to-content** link for keyboard users
+- 🎯 **Visible focus rings** on every interactive element
+- 🎨 **WCAG AA contrast** in both themes
+- 🏷️ Semantic landmarks plus ARIA only where native HTML falls short
+
+### 5. 3D Depth Physics
+CSS `perspective` combined with JavaScript cursor tracking tilts each card toward your pointer while a light glare follows.
 
 ---
 
@@ -74,13 +78,15 @@ The filter dropdown is built by collecting the unique `language` values from the
 
 ```text
 ┌──────────────────────────────────────────────┐
-│                  index.html                  │   Semantic landmarks
+│                  index.html                  │   Semantic + ARIA
 ├──────────────────────────────────────────────┤
-│  style.css   →  tokens, themes, 3D, skeleton │   Dark / Light variables
-│  script.js   →  API, states, filter, theme   │   async/await + localStorage
+│  style.css   →  tokens, themes, 3D, focus    │   Custom properties
+│  script.js   →  API, theme, validation, tilt │   ES6+ modules of logic
 └──────────────────────────────────────────────┘
                       ↕
             GitHub REST API (public)
+                      ↓
+              Deployed on Vercel
 ```
 
 <details>
@@ -88,11 +94,23 @@ The filter dropdown is built by collecting the unique `language` values from the
 
 ```text
 .
-├── index.html     # Semantic HTML5 structure
-├── style.css      # Theme tokens, skeleton loaders, 3D transforms
-└── script.js      # API calls, UI states, language filter, theme logic
+├── index.html     # Semantic HTML5 + ARIA structure
+├── style.css      # Theme tokens, skeletons, focus styles, 3D transforms
+└── script.js      # GitHub API, theme, form validation, tilt physics
 ```
 </details>
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technology |
+|---|---|
+| **Structure** | HTML5 (Semantic & ARIA) |
+| **Styling** | CSS3 (Grid, Custom Properties, 3D Transforms) |
+| **Logic** | JavaScript (ES6+, Fetch API, Constraint Validation) |
+| **Data** | GitHub REST API |
+| **Hosting** | Vercel |
 
 ---
 
@@ -110,41 +128,39 @@ const USERNAME = "<your-username>";
 open index.html
 ```
 
-> ℹ️ Unauthenticated GitHub API requests are rate-limited (60 per hour per IP). If you hit the limit, the error state with retry kicks in.
-
 ---
 
-## 🔄 Weekly Evolution
+## 🔄 The Four-Week Journey
 
-| | Week 1 | Week 2 | Week 3 |
-|---|---|---|---|
-| **JavaScript** | 0 bytes | Local data array | Live GitHub API |
-| **Content** | Hard-coded HTML | Rendered from array | Fetched on demand |
-| **Filtering** | CSS `:checked` | Category buttons | Auto-built language dropdown |
-| **Theming** | Single theme | Single theme | Persistent Dark / Light |
-| **Resilience** | Static | Static | Loading + error + retry |
+| | Week 1 | Week 2 | Week 3 | Final |
+|---|---|---|---|---|
+| **Focus** | Pure CSS 3D | Dynamic data | Live API | Polish & access |
+| **JavaScript** | 0 bytes | Local array | GitHub API | API + forms |
+| **Theming** | Single | Single | Dark / Light | Dark / Light |
+| **Accessibility** | Semantic HTML | Responsive | Loading & errors | WCAG AA |
+| **Status** | Local | Local | Local | 🚀 Live |
 
 ---
 
 ## 🎯 Quality Targets
 
-- ⚡ No frameworks, no external runtime dependencies
-- 🛟 Every async state (loading, success, error) handled
-- 📱 Mobile-first layout, usable from 320px up
-- 🎨 Readable contrast in both themes
+- ⌨️ Full keyboard navigation with visible focus states
+- 🎨 Contrast ratios meeting **WCAG AA** in both themes
+- 🛟 Every async state handled: loading, success, error
+- 📱 Mobile-first and responsive from 320px up
+- 📦 No frameworks, no runtime dependencies
 
 ---
 
 ## 🗺️ Roadmap
 
-- [x] GitHub REST API integration
-- [x] Skeleton loading and error retry
-- [x] Persistent dark / light mode
-- [x] Dynamic language filter
-- [x] 3D tilt cards
-- [ ] Search bar for repositories
-- [ ] Cache API responses to avoid rate limits
-- [ ] `prefers-color-scheme` as the default theme
+- [x] Pure-CSS 3D foundation (Week 1)
+- [x] Dynamic rendering and filtering (Week 2)
+- [x] GitHub API and theme switcher (Week 3)
+- [x] Accessible form validation and WCAG AA pass
+- [x] Live deployment
+- [ ] Backend endpoint to receive contact form messages
+- [ ] Response caching to stay under GitHub rate limits
 
 ---
 
@@ -158,7 +174,7 @@ Dhanalakshmi Srinivasan College of Engineering and Technology, Mahabalipuram
 
 <div align="center">
 
-*Built for the **SkillMe Full Stack Engineer Virtual Internship**, Week 3 Milestone.*
+*Built for the **SkillMe Full Stack Engineer Virtual Internship**, Final Milestone.*
 
 ⬡ **Engineering AI for climate resilience and rural prosperity.** ⬡
 
